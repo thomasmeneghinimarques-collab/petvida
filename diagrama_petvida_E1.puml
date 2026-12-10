@@ -1,0 +1,176 @@
+@startuml PetVida_E1
+' Diagrama de classes PRELIMINAR - Clinica Veterinaria PetVida (Etapa 1)
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+hide empty members
+
+package modelo {
+
+  class Tutor {
+    - codigo : int
+    - nome : String
+    - cpf : String
+    - telefone : String
+    - animais : List<Animal>
+    + Tutor(codigo : int, nome : String, cpf : String, telefone : String)
+    + adicionarAnimal(animal : Animal) : void
+    + getAnimais() : List<Animal>
+    + toString() : String
+  }
+
+  class Animal {
+    - codigo : int
+    - nome : String
+    - especie : String
+    - raca : String
+    - idade : int
+    - porte : String
+    - tutor : Tutor
+    + Animal(codigo : int, nome : String, especie : String, idade : int, porte : String, tutor : Tutor)
+    + Animal(codigo : int, nome : String, especie : String, raca : String, idade : int, porte : String, tutor : Tutor)
+    + toString() : String
+  }
+
+  class Veterinario {
+    - crmv : String
+    - nome : String
+    - especialidade : String
+    + Veterinario(crmv : String, nome : String, especialidade : String)
+    + toString() : String
+  }
+
+  interface Agendavel <<interface>> {
+    + getDataHora() : LocalDateTime
+    + getDuracaoMinutos() : int
+    + getAnimal() : Animal
+    + calcularValor() : double
+    + getDescricao() : String
+  }
+
+  abstract class Atendimento {
+    # codigo : int
+    # dataHora : LocalDateTime
+    # animal : Animal
+    # veterinario : Veterinario
+    + Atendimento(codigo : int, dataHora : LocalDateTime, animal : Animal, veterinario : Veterinario)
+    + {abstract} calcularValor() : double
+    + {abstract} getDuracaoMinutos() : int
+    + getDescricao() : String
+    + toString() : String
+  }
+
+  class Consulta {
+    - valorBase : double
+    - retorno : boolean
+    + Consulta(...)
+    + calcularValor() : double
+    + getDuracaoMinutos() : int
+  }
+
+  class Vacinacao {
+    - nomeVacina : String
+    - dose : int
+    - valorVacina : double
+    + Vacinacao(...)
+    + calcularValor() : double
+    + getDuracaoMinutos() : int
+  }
+
+  class Cirurgia {
+    - tipo : String
+    - duracaoHoras : double
+    - taxaAnestesia : double
+    + Cirurgia(...)
+    + calcularValor() : double
+    + getDuracaoMinutos() : int
+  }
+
+  class BanhoTosa {
+    - codigo : int
+    - dataHora : LocalDateTime
+    - animal : Animal
+    - incluiTosa : boolean
+    + BanhoTosa(codigo : int, dataHora : LocalDateTime, animal : Animal, incluiTosa : boolean)
+    + calcularValor() : double
+    + getDuracaoMinutos() : int
+    + toString() : String
+  }
+
+  class ContaTutor {
+    - tutor : Tutor
+    - itens : List<ItemConta>
+    - fechada : boolean
+    + ContaTutor(tutor : Tutor)
+    + adicionarItem(agendavel : Agendavel) : void
+    + calcularTotal() : double
+    + fechar(agenda : Agenda) : void
+  }
+
+  class ItemConta {
+    - descricao : String
+    - valor : double
+    + ItemConta(descricao : String, valor : double)
+    + toString() : String
+  }
+}
+
+package servico {
+
+  class Agenda {
+    - agendamentos : List<Agendavel>
+    + agendar(a : Agendavel) : void throws RegraNegocioException
+    + cancelar(codigo : int) : void
+    + buscar(nomeAnimal : String) : List<Agendavel>
+    + buscar(data : LocalDate) : List<Agendavel>
+    + listarOrdenadoPorData() : List<Agendavel>
+    + calcularTotalDoTutor(t : Tutor) : double
+  }
+
+  class CadastroTutores {
+    - tutores : List<Tutor>
+    + cadastrar(t : Tutor) : void throws RegraNegocioException
+    + buscar(codigo : int) : Tutor
+    + buscar(nome : String) : List<Tutor>
+    + alterar(t : Tutor) : void
+    + remover(codigo : int) : void
+    + listarOrdenadoPorNome() : List<Tutor>
+  }
+}
+
+package excecao {
+  class RegraNegocioException {
+    + RegraNegocioException(mensagem : String)
+  }
+}
+
+Exception <|-- RegraNegocioException
+
+' Heranca
+Atendimento <|-- Consulta
+Atendimento <|-- Vacinacao
+Atendimento <|-- Cirurgia
+
+' Interface implementada por classes de hierarquias diferentes
+Agendavel <|.. Atendimento
+Agendavel <|.. BanhoTosa
+
+' Associacoes
+Tutor "1" -- "0..*" Animal : possui >
+Atendimento "0..*" --> "1" Animal : atende >
+Atendimento "0..*" --> "1" Veterinario : realizado por >
+BanhoTosa "0..*" --> "1" Animal : atende >
+ContaTutor "0..*" --> "1" Tutor : pertence a >
+
+' Composicao
+ContaTutor "1" *-- "1..*" ItemConta : contem >
+
+' Agregacao
+Agenda "1" o-- "0..*" Agendavel : agendamentos >
+CadastroTutores "1" o-- "0..*" Tutor : tutores >
+
+' Dependencias
+ContaTutor ..> Agenda : <<usa>>
+Agenda ..> RegraNegocioException : <<lanca>>
+CadastroTutores ..> RegraNegocioException : <<lanca>>
+
+@enduml

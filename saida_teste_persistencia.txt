@@ -1,0 +1,52 @@
+
+=== 1. Abrindo sem nenhum arquivo (arquivo ausente) ===
+  AVISO: veterinarios.csv não encontrado: começando sem esses dados.
+  AVISO: tutores.csv não encontrado: começando sem esses dados.
+  AVISO: animais.csv não encontrado: começando sem esses dados.
+  AVISO: agendamentos.csv não encontrado: começando sem esses dados.
+  Carregado: 0 veterinário(s), 0 tutor(es), 0 animal(is), 0 agendamento(s)
+
+=== 2. Cadastrando dados (cada operação grava os CSV) ===
+  Carregado: 1 veterinário(s), 2 tutor(es), 3 animal(is), 4 agendamento(s)
+  --- tutores.csv ---
+  codigo;nome;cpf;telefone
+  1;Ana Souza;12345678901;(62) 99999-1111
+  2;Bruno Lima;98765432100;(62) 98888-2222
+  --- animais.csv ---
+  codigo;nome;especie;raca;idade;porte;codigoTutor
+  1;Rex;Cão;Labrador;5;G;1
+  2;Mia;Gato;SRD;3;P;1
+  3;Thor;Cão;Bulldog;2;M;2
+  --- agendamentos.csv ---
+  tipo;codigo;dataHora;codigoAnimal;crmvOuTosa;especificos...
+  CONSULTA;1;2026-12-01T09:00;1;GO-1234;false
+  VACINACAO;2;2026-12-01T10:00;2;GO-1234;V4 Felina;1;90.0
+  CIRURGIA;3;2026-12-01T13:00;3;GO-1234;Castração;1.5;120.0
+  BANHO;4;2026-12-01T15:00;1;true
+
+=== 3. Nova Clinica lendo os mesmos arquivos (simula fechar e abrir o programa) ===
+  (nenhum aviso)
+  Carregado: 1 veterinário(s), 2 tutor(es), 3 animal(is), 4 agendamento(s)
+  Tutor #1 | Ana Souza | CPF 12345678901 | Tel (62) 99999-1111 | 2 animal(is)
+  Tutor #2 | Bruno Lima | CPF 98765432100 | Tel (62) 98888-2222 | 1 animal(is)
+  #1 Consulta   | 01/12/2026 09:00 | Rex    | Paulo Nunes |  30 min | R$   150.00
+  #2 Vacinação  | 01/12/2026 10:00 | Mia    | Paulo Nunes |  15 min | R$   120.00
+  #3 Cirurgia   | 01/12/2026 13:00 | Thor   | Paulo Nunes |  90 min | R$   920.00
+  #4 Banho+Tosa | 01/12/2026 15:00 | Rex    | (sem veterinário) |  90 min | R$   130.00
+  Total da conta de Ana (recalculado depois de recarregar): R$ 400.00
+
+=== 4. Arquivos corrompidos de propósito ===
+  AVISO: veterinarios.csv não encontrado: começando sem esses dados.
+  AVISO: tutores.csv, linha 4: ignorada (número inválido).
+  AVISO: animais.csv, linha 5: ignorada (colunas faltando).
+  AVISO: animais.csv, linha 6: ignorada (Porte deve ser P, M ou G.).
+  AVISO: animais.csv, linha 7: ignorada (tutor 99 não existe).
+  AVISO: agendamentos.csv, linha 2: ignorada (veterinário GO-1234 não existe).
+  AVISO: agendamentos.csv, linha 3: ignorada (veterinário GO-1234 não existe).
+  AVISO: agendamentos.csv, linha 4: ignorada (veterinário GO-1234 não existe).
+  AVISO: agendamentos.csv, linha 6: ignorada (data/hora inválida).
+  AVISO: agendamentos.csv, linha 7: ignorada (tipo desconhecido: EXAME).
+  Carregado: 0 veterinário(s), 2 tutor(es), 3 animal(is), 1 agendamento(s)
+  -> O programa abriu normalmente e carregou tudo o que era válido.
+
+=== Fim do teste (arquivos de teste ficaram em /home/claude/PetVida/dados_teste) ===

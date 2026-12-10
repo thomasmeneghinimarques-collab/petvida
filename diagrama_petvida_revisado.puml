@@ -1,0 +1,337 @@
+@startuml PetVida_UML_revisado
+' Diagrama de classes REVISADO (E3) - gerado a partir do código compilado
+' Pacotes gui e app (interface Swing e ponto de entrada) não aparecem aqui para não poluir o diagrama.
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+hide empty members
+
+package modelo {
+  interface Agendavel {
+    + getCodigo() : int
+    + getDataHora() : LocalDateTime
+    + getDuracaoMinutos() : int
+    + getAnimal() : Animal
+    + calcularValor() : double
+    + getDescricao() : String
+    + paraLinhaCsv() : String
+    + getResponsavel() : String <<default>>
+    + envolveVeterinario(crmv : String) : boolean <<default>>
+    + getDataHoraFim() : LocalDateTime <<default>>
+    + conflitaCom(outro : Agendavel) : boolean <<default>>
+  }
+  class Animal {
+    - codigo : int
+    - nome : String
+    - especie : String
+    - raca : String
+    - idade : int
+    - porte : String
+    - tutor : Tutor
+    + Animal(int, String, String, int, String, Tutor)
+    + Animal(int, String, String, String, int, String, Tutor)
+    + setNome(nome : String) : void
+    + setEspecie(especie : String) : void
+    + setRaca(raca : String) : void
+    + setIdade(idade : int) : void
+    + setPorte(porte : String) : void
+    + desvincular() : void
+    + getCodigo() : int
+    + getNome() : String
+    + getEspecie() : String
+    + getRaca() : String
+    + getIdade() : int
+    + getPorte() : String
+    + getTutor() : Tutor
+    + toString() : String
+  }
+  abstract class Atendimento {
+    # codigo : int
+    # dataHora : LocalDateTime
+    # animal : Animal
+    # veterinario : Veterinario
+    + Atendimento(int, LocalDateTime, Animal, Veterinario)
+    + {abstract} calcularValor() : double
+    + {abstract} getDuracaoMinutos() : int
+    # {abstract} getTipo() : String
+    + getCodigo() : int
+    + getDataHora() : LocalDateTime
+    + getAnimal() : Animal
+    + getVeterinario() : Veterinario
+    + getResponsavel() : String
+    + envolveVeterinario(crmv : String) : boolean
+    # camposCsvComuns() : String
+    + getDescricao() : String
+    + toString() : String
+  }
+  class BanhoTosa {
+    - codigo : int
+    - dataHora : LocalDateTime
+    - animal : Animal
+    - incluiTosa : boolean
+    + BanhoTosa(int, LocalDateTime, Animal, boolean)
+    + getCodigo() : int
+    + getDataHora() : LocalDateTime
+    + getAnimal() : Animal
+    + isIncluiTosa() : boolean
+    + calcularValor() : double
+    + getDuracaoMinutos() : int
+    + paraLinhaCsv() : String
+    + getDescricao() : String
+    + toString() : String
+  }
+  class Cirurgia {
+    - tipo : String
+    - duracaoHoras : double
+    - taxaAnestesia : double
+    + Cirurgia(int, LocalDateTime, Animal, Veterinario, String, double, double)
+    + getDuracaoHoras() : double
+    + calcularValor() : double
+    + getDuracaoMinutos() : int
+    + paraLinhaCsv() : String
+    # getTipo() : String
+    + getDescricao() : String
+  }
+  class Consulta {
+    - retorno : boolean
+    + Consulta(int, LocalDateTime, Animal, Veterinario)
+    + Consulta(int, LocalDateTime, Animal, Veterinario, boolean)
+    + isRetorno() : boolean
+    + calcularValor() : double
+    + getDuracaoMinutos() : int
+    + paraLinhaCsv() : String
+    # getTipo() : String
+  }
+  class ContaTutor {
+    - tutor : Tutor
+    - itens : List<ItemConta>
+    - fechada : boolean
+    + ContaTutor(tutor : Tutor)
+    + adicionarItem(agendavel : Agendavel) : void throws RegraNegocioException
+    + calcularTotal() : double
+    + fechar(agenda : Agenda) : void throws RegraNegocioException
+    + getTutor() : Tutor
+    + isFechada() : boolean
+    + getItens() : List<ItemConta>
+    + toString() : String
+  }
+  class ItemConta {
+    - descricao : String
+    - valor : double
+    ~ ItemConta(descricao : String, valor : double)
+    + getDescricao() : String
+    + getValor() : double
+    + toString() : String
+  }
+  class Tutor {
+    - codigo : int
+    - nome : String
+    - cpf : String
+    - telefone : String
+    - animais : List<Animal>
+    + Tutor(codigo : int, nome : String, cpf : String, telefone : String)
+    + setNome(nome : String) : void
+    + setTelefone(telefone : String) : void
+    ~ adicionarAnimal(animal : Animal) : void
+    ~ removerAnimal(animal : Animal) : void
+    + getCodigo() : int
+    + getNome() : String
+    + getCpf() : String
+    + getTelefone() : String
+    + getAnimais() : List<Animal>
+    + toString() : String
+  }
+  class Vacinacao {
+    - nomeVacina : String
+    - dose : int
+    - valorVacina : double
+    + Vacinacao(int, LocalDateTime, Animal, Veterinario, String, int, double)
+    + getNomeVacina() : String
+    + getDose() : int
+    + calcularValor() : double
+    + getDuracaoMinutos() : int
+    + paraLinhaCsv() : String
+    # getTipo() : String
+    + getDescricao() : String
+  }
+  class Veterinario {
+    - crmv : String
+    - nome : String
+    - especialidade : String
+    + Veterinario(crmv : String, nome : String, especialidade : String)
+    + setNome(nome : String) : void
+    + setEspecialidade(especialidade : String) : void
+    + getCrmv() : String
+    + getNome() : String
+    + getEspecialidade() : String
+    + toString() : String
+  }
+}
+package servico {
+  class Agenda {
+    - agendamentos : List<Agendavel>
+    - regras : List<RegraAgendamento>
+    + Agenda()
+    + Agenda(regras : List<RegraAgendamento>)
+    + agendar(novo : Agendavel) : void throws RegraNegocioException
+    + restaurar(salvo : Agendavel) : void throws RegraNegocioException
+    + cancelar(codigo : int) : void throws RegraNegocioException
+    + buscar(codigo : int) : Agendavel throws RegraNegocioException
+    + buscar(nomeAnimal : String) : List<Agendavel>
+    + buscar(data : LocalDate) : List<Agendavel>
+    + buscarPorAnimal(animal : Animal) : List<Agendavel>
+    + buscarPorTutor(tutor : Tutor) : List<Agendavel>
+    + listar() : List<Agendavel>
+    + listarOrdenadoPorData() : List<Agendavel>
+    + calcularTotalDoTutor(tutor : Tutor) : double
+    + proximoCodigo() : int
+    + calcularFaturamentoTotal() : double
+  }
+  class CadastroAnimais {
+    - animais : List<Animal>
+    + CadastroAnimais()
+    + cadastrar(animal : Animal) : void throws RegraNegocioException
+    + existe(codigo : int) : boolean
+    + buscar(nome : String) : List<Animal>
+    + buscar(codigo : int) : Animal throws RegraNegocioException
+    + remover(codigo : int) : void throws RegraNegocioException
+    + listar() : List<Animal>
+    + listarOrdenadoPorNome() : List<Animal>
+    + proximoCodigo() : int
+  }
+  class CadastroTutores {
+    - tutores : List<Tutor>
+    + CadastroTutores()
+    + cadastrar(tutor : Tutor) : void throws RegraNegocioException
+    + buscar(nome : String) : List<Tutor>
+    + buscar(codigo : int) : Tutor throws RegraNegocioException
+    + alterar(codigo : int, novoNome : String, novoTelefone : String) : void
+    + remover(codigo : int) : void throws RegraNegocioException
+    + listar() : List<Tutor>
+    + proximoCodigo() : int
+    + listarOrdenadoPorNome() : List<Tutor>
+  }
+  class CadastroVeterinarios {
+    - veterinarios : List<Veterinario>
+    + CadastroVeterinarios()
+    + cadastrar(vet : Veterinario) : void throws RegraNegocioException
+    + buscar(crmv : String) : Veterinario throws RegraNegocioException
+    + remover(crmv : String) : void throws RegraNegocioException
+    + listar() : List<Veterinario>
+    + listarOrdenadoPorNome() : List<Veterinario>
+  }
+  class Clinica {
+    - repositorio : RepositorioClinica
+    - tutores : CadastroTutores
+    - animais : CadastroAnimais
+    - veterinarios : CadastroVeterinarios
+    - agenda : Agenda
+    - avisosDaCarga : List<String>
+    + Clinica(repositorio : RepositorioClinica)
+    + getAvisosDaCarga() : List<String>
+    + cadastrarTutor(int, String, String, String) : void
+    + alterarTutor(codigo : int, nome : String, telefone : String) : void
+    + removerTutor(codigo : int) : void throws RegraNegocioException
+    + listarTutores() : List<Tutor>
+    + buscarTutores(nome : String) : List<Tutor>
+    + proximoCodigoTutor() : int
+    + cadastrarAnimal(int, String, String, String, int, String, int) : void
+    + removerAnimal(codigo : int) : void throws RegraNegocioException
+    + listarAnimais() : List<Animal>
+    + buscarAnimais(nome : String) : List<Animal>
+    + proximoCodigoAnimal() : int
+    + cadastrarVeterinario(String, String, String) : void
+    + removerVeterinario(crmv : String) : void throws RegraNegocioException
+    + listarVeterinarios() : List<Veterinario>
+    + agendarConsulta(int, LocalDateTime, int, String, boolean) : void
+    + agendarVacinacao(int, LocalDateTime, int, String, String, int, double) : void
+    + agendarCirurgia(int, LocalDateTime, int, String, String, double, double) : void
+    + agendarBanhoTosa(int, LocalDateTime, int, boolean) : void
+    + cancelarAgendamento(codigo : int) : void throws RegraNegocioException
+    + listarAgendamentos() : List<Agendavel>
+    + buscarAgendamentos(nomeAnimal : String) : List<Agendavel>
+    + proximoCodigoAgendamento() : int
+    + faturamentoPrevisto() : double
+    + gerarConta(codigoTutor : int) : ContaTutor throws RegraNegocioException
+  }
+}
+package servico.regras {
+  interface RegraAgendamento {
+    + validar(novo : Agendavel, existentes : List<Agendavel>) : void
+  }
+  class RegraCodigoUnico {
+    + RegraCodigoUnico()
+    + validar(novo : Agendavel, existentes : List<Agendavel>) : void
+  }
+  class RegraDataFutura {
+    + RegraDataFutura()
+    + validar(novo : Agendavel, existentes : List<Agendavel>) : void
+  }
+  class RegraHorarioDeFuncionamento {
+    + RegraHorarioDeFuncionamento()
+    + validar(novo : Agendavel, existentes : List<Agendavel>) : void
+  }
+  class RegraSemConflitoDeHorario {
+    + RegraSemConflitoDeHorario()
+    + validar(novo : Agendavel, existentes : List<Agendavel>) : void
+  }
+}
+package persistencia {
+  class DadosClinica <<record>> {
+    + tutores : List<Tutor>
+    + animais : List<Animal>
+    + veterinarios : List<Veterinario>
+    + agendamentos : List<Agendavel>
+    + avisos : List<String>
+    + DadosClinica(List<Tutor>, List<Animal>, List<Veterinario>, List<Agendavel>, List<String>)
+  }
+  interface RepositorioClinica {
+    + carregar() : DadosClinica
+    + salvar(dados : DadosClinica) : void throws RegraNegocioException
+  }
+  class RepositorioCsv {
+    - pasta : Path
+    + RepositorioCsv(pasta : Path)
+    + carregar() : DadosClinica
+    + salvar(dados : DadosClinica) : void throws RegraNegocioException
+  }
+}
+package excecao {
+  class RegraNegocioException {
+    + RegraNegocioException(mensagem : String)
+  }
+}
+class Exception <<java.lang>>
+
+Atendimento <|-- Consulta
+Atendimento <|-- Vacinacao
+Atendimento <|-- Cirurgia
+Exception <|-- RegraNegocioException
+Agendavel <|.. Atendimento
+Agendavel <|.. BanhoTosa
+RegraAgendamento <|.. RegraCodigoUnico
+RegraAgendamento <|.. RegraDataFutura
+RegraAgendamento <|.. RegraHorarioDeFuncionamento
+RegraAgendamento <|.. RegraSemConflitoDeHorario
+RepositorioClinica <|.. RepositorioCsv
+Animal "0..*" -- "1" Tutor : possui
+Atendimento "0..*" --> "1" Animal : atende
+Atendimento "0..*" --> "1" Veterinario : realizado por
+BanhoTosa "0..*" --> "1" Animal : atende
+ContaTutor "0..*" --> "1" Tutor : pertence a
+ContaTutor "1" *-- "1..*" ItemConta : contém
+Agenda "1" o-- "0..*" Agendavel : agendamentos
+Agenda "1" o-- "1..*" RegraAgendamento : regras
+CadastroTutores "1" o-- "0..*" Tutor : tutores
+CadastroAnimais "1" o-- "0..*" Animal : animais
+CadastroVeterinarios "1" o-- "0..*" Veterinario : veterinários
+Clinica "1" *-- "1" Agenda
+Clinica "1" *-- "1" CadastroTutores
+Clinica "1" *-- "1" CadastroAnimais
+Clinica "1" *-- "1" CadastroVeterinarios
+Clinica --> "1" RepositorioClinica : repositorio
+ContaTutor ..> Agenda : «usa»
+Clinica ..> ContaTutor : «cria»
+RepositorioClinica ..> DadosClinica : «usa»
+RegraAgendamento ..> RegraNegocioException : «lança»
+Agenda ..> RegraNegocioException : «lança»
+@enduml

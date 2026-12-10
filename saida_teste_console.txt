@@ -1,0 +1,84 @@
+
+=== PetVida - Teste do núcleo do domínio (E2) ===
+
+=== 1. Cadastro de tutores (CRUD) ===
+  Tutor #1 | Ana Souza | CPF 12345678901 | Tel (62) 99999-1111 | 0 animal(is)
+  Tutor #2 | bruno lima | CPF 98765432100 | Tel (62) 98888-2222 | 0 animal(is)
+  Tutor #3 | Carla Mendes | CPF 11122233344 | Tel (62) 97777-3333 | 0 animal(is)
+  Tutor #4 | Diego Rocha | CPF 55566677788 | Tel (62) 96666-4444 | 0 animal(is)
+
+=== 2. Animais (construtor sobrecarregado: com e sem raça) ===
+  Animal #1 | Rex (Cão, Labrador) | 5 ano(s) | porte G | tutor: Ana Souza
+  Animal #2 | Mia (Gato, SRD) | 3 ano(s) | porte P | tutor: Ana Souza
+  Animal #3 | Thor (Cão, Bulldog) | 2 ano(s) | porte M | tutor: bruno lima
+  Animal #4 | Luna (Cão, SRD) | 7 ano(s) | porte M | tutor: Carla Mendes
+Dr(a). Paulo Nunes | CRMV GO-1234 | Clínica geral
+Dr(a). Júlia Castro | CRMV GO-5678 | Cirurgia
+
+=== 3. Agendamentos (Consulta, Vacinação, Cirurgia e BanhoTosa) ===
+6 agendamentos realizados.
+
+=== 4. Relatório ordenado por data/hora (Comparator) ===
+  #1 Consulta   | 01/12/2026 09:00 | Rex    | Paulo Nunes |  30 min | R$   150.00
+  #5 Retorno    | 01/12/2026 09:00 | Luna   | Paulo Nunes |  30 min | R$    75.00
+  #2 Vacinação  | 01/12/2026 10:00 | Mia    | Paulo Nunes |  15 min | R$   120.00
+  #4 Banho+Tosa | 01/12/2026 14:00 | Rex    | (sem veterinário) |  90 min | R$   130.00
+  #3 Cirurgia   | 02/12/2026 08:00 | Thor   | Júlia Castro |  90 min | R$   920.00
+  #6 Banho      | 02/12/2026 15:00 | Luna   | (sem veterinário) |  60 min | R$    70.00
+
+=== 5. Polimorfismo: calcularValor() em uma List<Agendavel> ===
+Consulta - Rex                           -> R$   150.00
+Vacinação - Mia (V4 Felina, 1ª dose)     -> R$   120.00
+Cirurgia - Thor (Castração)              -> R$   920.00
+Banho e tosa - Rex                       -> R$   130.00
+Retorno - Luna                           -> R$    75.00
+Banho - Luna                             -> R$    70.00
+Faturamento previsto: R$ 1465.00
+Total previsto para Ana Souza: R$ 400.00
+
+=== 6. Buscas ===
+buscar("BRUNO") em tutores:  [Tutor #2 | bruno lima | CPF 98765432100 | Tel (62) 98888-2222 | 1 animal(is)]
+buscar("rEx") na agenda:
+  #1 Consulta   | 01/12/2026 09:00 | Rex    | Paulo Nunes |  30 min | R$   150.00
+  #4 Banho+Tosa | 01/12/2026 14:00 | Rex    | (sem veterinário) |  90 min | R$   130.00
+buscar(2026-12-02) na agenda:
+  #3 Cirurgia   | 02/12/2026 08:00 | Thor   | Júlia Castro |  90 min | R$   920.00
+  #6 Banho      | 02/12/2026 15:00 | Luna   | (sem veterinário) |  60 min | R$    70.00
+buscar(3) em tutores: Tutor #3 | Carla Mendes | CPF 11122233344 | Tel (62) 97777-3333 | 1 animal(is)
+
+=== 7. Alterar e remover tutor; relatório ordenado por nome ===
+  Tutor #1 | Ana Souza | CPF 12345678901 | Tel (62) 99999-1111 | 2 animal(is)
+  Tutor #2 | Bruno Lima | CPF 98765432100 | Tel (62) 98888-0000 | 1 animal(is)
+  Tutor #3 | Carla Mendes | CPF 11122233344 | Tel (62) 97777-3333 | 1 animal(is)
+
+=== 8. Fechamento da conta (composição ContaTutor -> ItemConta) ===
+Conta de Ana Souza [FECHADA]
+  Consulta - Rex                                R$   150.00
+  Vacinação - Mia (V4 Felina, 1ª dose)          R$   120.00
+  Banho e tosa - Rex                            R$   130.00
+  TOTAL                                         R$   400.00
+
+=== 9. Regras de negócio violadas (exceções tratadas) ===
+> Agendar Rex em horário que conflita com a consulta das 9h
+  RegraNegocioException: Conflito de horário: Rex já tem "Consulta - Rex" nesse período.
+> Agendar no passado
+  RegraNegocioException: Não é possível agendar em data/hora passada.
+> Cadastrar tutor com CPF repetido
+  RegraNegocioException: CPF 12345678901 já cadastrado para Ana Souza.
+> Remover tutor que ainda tem animais
+  RegraNegocioException: Não é possível remover Ana Souza: ainda há animais vinculados a ele.
+> Adicionar item em conta já fechada
+  RegraNegocioException: A conta de Ana Souza já está fechada.
+> Agendar fora do horário de funcionamento (regra nova da E4)
+  RegraNegocioException: Fora do horário de funcionamento (segunda a sábado, das 7h às 20h).
+> Buscar tutor inexistente
+  RegraNegocioException: Tutor 99 não encontrado.
+> Criar animal com porte inválido (validação no construtor)
+  Dado inválido: Porte deve ser P, M ou G.
+> Criar tutor com nome vazio (validação no construtor)
+  Dado inválido: Nome do tutor é obrigatório.
+
+=== 10. Mesmo horário, animais diferentes: permitido ===
+OK: Thor agendado às 10h (Mia também está às 10h, mas é outro animal).
+
+=== Fim do teste ===
